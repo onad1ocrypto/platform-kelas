@@ -1,0 +1,192 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Platform Kelas{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Baloo 2', sans-serif; }
+
+        body {
+            background: linear-gradient(160deg, #f3e2d8 0%, #f6d9e2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            color: #4a3226;
+        }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.3;
+            filter: blur(10px);
+            z-index: 0;
+            animation: float 9s ease-in-out infinite;
+        }
+        .blob1 { width: 180px; height: 180px; background: #d98ea8; top: 8%; left: -70px; animation-delay: 0s; }
+        .blob2 { width: 130px; height: 130px; background: #a9765a; top: 55%; right: -50px; animation-delay: 2.5s; }
+        .blob3 { width: 100px; height: 100px; background: #e8b8c8; bottom: 6%; left: 12%; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(10deg); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp 0.5s ease both; }
+        .row > div.fade-in:nth-child(1) { animation-delay: 0s; }
+        .row > div.fade-in:nth-child(2) { animation-delay: 0.12s; }
+        .row > div.fade-in:nth-child(3) { animation-delay: 0.24s; }
+        .row > div.fade-in:nth-child(4) { animation-delay: 0.36s; }
+        .row > div.fade-in:nth-child(5) { animation-delay: 0.48s; }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, #8a5a3d, #d98ea8);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            position: relative;
+            z-index: 1;
+        }
+        .navbar-brand { font-weight: 800; font-size: 1.4rem; color: #ffffff !important; }
+        .navbar-brand i { display: inline-block; animation: wiggle 3s ease-in-out infinite; }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .avatar-circle {
+            width: 38px; height: 38px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+            color: white;
+        }
+
+        .container { position: relative; z-index: 1; }
+
+        .card {
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(160deg, #eccdb0 0%, #f2c9d8 100%);
+            box-shadow: 0 4px 15px rgba(138, 90, 61, 0.2);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 12px 25px rgba(217, 142, 168, 0.35);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8a5a3d, #d98ea8);
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: transform 0.15s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764a30, #c97a96);
+            transform: scale(1.05);
+        }
+
+        .page-title { font-weight: 800; color: #4a3226; }
+
+        .icon-badge {
+            width: 50px; height: 50px;
+            background: #f7e2ea;
+            color: #a9765a;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            transition: transform 0.2s ease;
+        }
+        .card:hover .icon-badge { transform: rotate(-8deg) scale(1.1); }
+
+        .list-group-item {
+            border: none;
+            border-radius: 14px !important;
+            margin-bottom: 8px;
+            background: linear-gradient(160deg, #eccdb0 0%, #f2c9d8 100%);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .list-group-item:hover {
+            transform: translateX(6px);
+            background: #f0bcd0;
+        }
+
+        .badge { border-radius: 50px; padding: 6px 12px; }
+        .badge.bg-warning { background: #e8b8c8 !important; color: #4a3226 !important; }
+        .badge.bg-success { background: #8fbf9c !important; }
+        .badge.bg-danger { background: #d98ea8 !important; }
+
+        table { border-radius: 14px; overflow: hidden; }
+        .table-responsive { border-radius: 14px; background: #f7e2ea; }
+        .btn-link { font-weight: 600; color: #a9765a; }
+
+        .lang-switch button {
+            background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 50px; font-size: 0.85rem; padding: 4px 12px;
+        }
+        .lang-switch button.active { background: rgba(255,255,255,0.4); font-weight: 700; }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 1px solid #e8c4d0;
+            padding: 10px 14px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #d98ea8;
+            box-shadow: 0 0 0 0.2rem rgba(217, 142, 168, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+
+    {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'daftar_kelas' %}">
+                <i class="bi bi-mortarboard-fill me-2"></i>Platform Kelas
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <form action="{% url 'set_language' %}" method="post" class="d-inline lang-switch d-flex gap-1">
+                    {% csrf_token %}
+                    <input name="next" type="hidden" value="{{ request.path }}">
+                    <button type="submit" name="language" value="id" class="{% if LANGUAGE_CODE == 'id' %}active{% endif %}">ID</button>
+                    <button type="submit" name="language" value="en" class="{% if LANGUAGE_CODE == 'en' %}active{% endif %}">EN</button>
+                </form>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-circle">{{ user.username|first|upper }}</div>
+                    <span class="text-white">{{ user.username }} 👋</span>
+                </div>
+                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm rounded-pill">
+                    <i class="bi bi-box-arrow-right me-1"></i>{% trans "Logout" %}
+                </a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container pb-5">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-danger rounded-4">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

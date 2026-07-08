@@ -1,0 +1,88 @@
+{% extends 'akademik/base.html' %}
+{% load i18n %}
+{% block title %}{{ siswa.nama }}{% endblock %}
+{% block content %}
+<a href="{% url 'daftar_kelas' %}" class="btn btn-link ps-0 text-decoration-none">
+    <i class="bi bi-arrow-left me-1"></i>{% trans "Kembali ke Daftar Kelas" %}
+</a>
+
+<div class="d-flex align-items-center justify-content-between mb-3 fade-in">
+    <div class="d-flex align-items-center gap-3">
+        <div class="icon-badge" style="width:58px;height:58px;font-size:1.7rem;">
+            <i class="bi bi-person-fill"></i>
+        </div>
+        <div>
+            <h2 class="page-title mb-0">{{ siswa.nama }} 🌟</h2>
+            <span class="text-muted">NIS: {{ siswa.nis }} &middot; {% trans "Kelas" %}: {{ siswa.kelas.nama_kelas }}</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'edit_siswa' siswa.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a href="{% url 'hapus_siswa' siswa.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Hapus</a>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h5 class="mb-0">📅 {% trans "Riwayat Absensi" %}</h5>
+    <a href="{% url 'catat_absensi' siswa.id %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Catat Absensi
+    </a>
+</div>
+<div class="table-responsive mb-4">
+    <table class="table table-borderless bg-white mb-0">
+        <thead style="background:#f7e2ea;">
+            <tr><th>{% trans "Tanggal" %}</th><th>{% trans "Status" %}</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for absen in absensi_list %}
+            <tr>
+                <td>{{ absen.tanggal }}</td>
+                <td>
+                    {% if absen.status == 'hadir' %}
+                        <span class="badge bg-success">✅ {{ absen.get_status_display }}</span>
+                    {% elif absen.status == 'alpha' %}
+                        <span class="badge bg-danger">❌ {{ absen.get_status_display }}</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">⚠️ {{ absen.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <a href="{% url 'edit_absensi' absen.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'hapus_absensi' absen.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-muted">{% trans "Belum ada catatan absensi" %}.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h5 class="mb-0">🏆 {% trans "Daftar Nilai" %}</h5>
+    <a href="{% url 'input_nilai' siswa.id %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Input Nilai
+    </a>
+</div>
+<div class="table-responsive">
+    <table class="table table-borderless bg-white mb-0">
+        <thead style="background:#f7e2ea;">
+            <tr><th>{% trans "Tugas" %}</th><th>{% trans "Skor" %}</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for nilai in nilai_list %}
+            <tr>
+                <td>{{ nilai.tugas.judul }}</td>
+                <td>{{ nilai.skor|default:"Belum dinilai" }}</td>
+                <td class="text-end">
+                    <a href="{% url 'edit_nilai' nilai.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'hapus_nilai' nilai.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-muted">{% trans "Belum ada nilai" %}.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+# Virtual environment
+env/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database lokal
+db.sqlite3
+
+# File environment/secret
+.env
+
+# File sistem
+.DS_Store
+*.log

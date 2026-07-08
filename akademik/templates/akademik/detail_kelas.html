@@ -1,0 +1,63 @@
+{% extends 'akademik/base.html' %}
+{% load i18n %}
+{% block title %}{{ kelas.nama_kelas }}{% endblock %}
+{% block content %}
+<a href="{% url 'daftar_kelas' %}" class="btn btn-link ps-0 text-decoration-none">
+    <i class="bi bi-arrow-left me-1"></i>{% trans "Kembali ke Daftar Kelas" %}
+</a>
+<h2 class="page-title fade-in">📦 {{ kelas.nama_kelas }}</h2>
+<p class="text-muted"><i class="bi bi-person-badge me-1"></i>{% trans "Wali Kelas" %}: <strong>{{ kelas.guru.nama|default:"Belum ada" }}</strong></p>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h5 class="mb-0">👫 {% trans "Daftar Siswa" %}</h5>
+    <a href="{% url 'tambah_siswa' kelas.id %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Tambah Siswa
+    </a>
+</div>
+<div class="list-group mb-4">
+    {% for siswa in siswa_list %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+        <a href="{% url 'detail_siswa' siswa.id %}" class="text-decoration-none flex-grow-1" style="color: inherit;">
+            <i class="bi bi-person-circle me-2" style="color:#a9765a;"></i>{{ siswa.nama }}
+            <span class="badge bg-light text-dark ms-2">NIS: {{ siswa.nis }}</span>
+        </a>
+        <div class="d-flex gap-1">
+            <a href="{% url 'edit_siswa' siswa.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'hapus_siswa' siswa.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted p-3 mb-0">{% trans "Belum ada siswa di kelas ini" %} 🙈</p>
+    {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h5 class="mb-0">📝 {% trans "Daftar Tugas" %}</h5>
+    <a href="{% url 'tambah_tugas' kelas.id %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Tambah Tugas
+    </a>
+</div>
+<div class="mb-4">
+    {% for tugas in tugas_list %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <strong>{{ tugas.judul }}</strong>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>{{ tugas.deadline }}</span>
+                    <a href="{% url 'edit_tugas' tugas.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'hapus_tugas' tugas.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                </div>
+            </div>
+            {% if tugas.deskripsi %}
+            <p class="text-muted mb-0" style="white-space: pre-line;">{{ tugas.deskripsi }}</p>
+            {% else %}
+            <p class="text-muted mb-0 fst-italic">{% trans "Tidak ada deskripsi tambahan" %}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted p-3 mb-0">{% trans "Belum ada tugas untuk kelas ini" %} 🙈</p>
+    {% endfor %}
+</div>
+{% endblock %}

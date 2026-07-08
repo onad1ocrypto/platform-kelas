@@ -1,0 +1,66 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgid "Daftar Kelas"
+msgstr "Class List"
+
+msgid "Belum ada kelas nih"
+msgstr "No classes yet"
+
+msgid "siswa"
+msgstr "students"
+
+msgid "Wali Kelas"
+msgstr "Homeroom Teacher"
+
+msgid "Lihat Detail"
+msgstr "View Details"
+
+msgid "Kembali ke Daftar Kelas"
+msgstr "Back to Class List"
+
+msgid "Daftar Siswa"
+msgstr "Student List"
+
+msgid "Belum ada siswa di kelas ini"
+msgstr "No students in this class yet"
+
+msgid "Daftar Tugas"
+msgstr "Assignment List"
+
+msgid "Tidak ada deskripsi tambahan"
+msgstr "No additional description"
+
+msgid "Belum ada tugas untuk kelas ini"
+msgstr "No assignments for this class yet"
+
+msgid "Kelas"
+msgstr "Class"
+
+msgid "Riwayat Absensi"
+msgstr "Attendance History"
+
+msgid "Tanggal"
+msgstr "Date"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Belum ada catatan absensi"
+msgstr "No attendance records yet"
+
+msgid "Daftar Nilai"
+msgstr "Grade List"
+
+msgid "Tugas"
+msgstr "Assignment"
+
+msgid "Skor"
+msgstr "Score"
+
+msgid "Belum ada nilai"
+msgstr "No grades yet"
+
+msgid "Logout"
+msgstr "Logout"
