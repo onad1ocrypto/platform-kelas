@@ -131,3 +131,19 @@ LANGUAGES = [
     ('en', _('English')),
 ]
 LOCALE_PATHS = [BASE_DIR / 'locale']
+
+# ============ KONFIGURASI PRODUCTION ============
+import dj_database_url
+
+ALLOWED_HOSTS = ['*']  # Sementara untuk testing, nanti bisa dipersempit
+
+MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+DATABASES['default'] = dj_database_url.config(
+    default=f'sqlite:///{BASE_DIR}/db.sqlite3',
+    conn_max_age=600
+)
