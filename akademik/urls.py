@@ -9,6 +9,8 @@ urlpatterns = [
     path('kelas/<int:kelas_id>/', views.detail_kelas, name='detail_kelas'),
     path('kelas/<int:kelas_id>/tambah-siswa/', views.tambah_siswa, name='tambah_siswa'),
     path('kelas/<int:kelas_id>/tambah-tugas/', views.tambah_tugas, name='tambah_tugas'),
+    path('kelas/<int:kelas_id>/export-excel/', views.export_nilai_excel, name='export_nilai_excel'),
+    path('kelas/<int:kelas_id>/export-pdf/', views.export_nilai_pdf, name='export_nilai_pdf'),
 
     path('siswa/<int:siswa_id>/', views.detail_siswa, name='detail_siswa'),
     path('siswa/<int:siswa_id>/edit/', views.edit_siswa, name='edit_siswa'),

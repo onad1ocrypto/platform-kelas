@@ -8,6 +8,15 @@
 <h2 class="page-title fade-in">📦 {{ kelas.nama_kelas }}</h2>
 <p class="text-muted"><i class="bi bi-person-badge me-1"></i>{% trans "Wali Kelas" %}: <strong>{{ kelas.guru.nama|default:"Belum ada" }}</strong></p>
 
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'export_nilai_excel' kelas.id %}" class="btn btn-sm btn-outline-success">
+        <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+    </a>
+    <a href="{% url 'export_nilai_pdf' kelas.id %}" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+    </a>
+</div>
+
 <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
     <h5 class="mb-0">👫 {% trans "Daftar Siswa" %}</h5>
     <a href="{% url 'tambah_siswa' kelas.id %}" class="btn btn-primary btn-sm">

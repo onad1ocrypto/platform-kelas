@@ -22,6 +22,15 @@
     </div>
 </div>
 
+{% if grafik_skor != "[]" %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">📈 Perkembangan Nilai</h5>
+        <canvas id="grafikNilai" height="80"></canvas>
+    </div>
+</div>
+{% endif %}
+
 <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
     <h5 class="mb-0">📅 {% trans "Riwayat Absensi" %}</h5>
     <a href="{% url 'catat_absensi' siswa.id %}" class="btn btn-primary btn-sm">
@@ -85,4 +94,40 @@
         </tbody>
     </table>
 </div>
+
+{% if grafik_skor != "[]" %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('grafikNilai').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ grafik_label|safe }},
+            datasets: [{
+                label: 'Skor',
+                data: {{ grafik_skor|safe }},
+                borderColor: '#d81e5b',
+                backgroundColor: 'rgba(216, 30, 91, 0.1)',
+                tension: 0.3,
+                fill: true,
+                pointBackgroundColor: '#d81e5b',
+                pointRadius: 5,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: { stepSize: 20 }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
 {% endblock %}

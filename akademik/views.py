@@ -60,13 +60,20 @@ def detail_kelas(request, kelas_id):
 
 @login_required(login_url='login')
 def detail_siswa(request, siswa_id):
+    import json
     siswa = get_object_or_404(Siswa, id=siswa_id)
     absensi_list = siswa.absensi_siswa.all().order_by('-tanggal')
-    nilai_list = siswa.nilai_siswa.all()
+    nilai_list = siswa.nilai_siswa.all().select_related('tugas').order_by('tugas__deadline')
+
+    grafik_label = [n.tugas.judul for n in nilai_list if n.skor is not None]
+    grafik_skor = [float(n.skor) for n in nilai_list if n.skor is not None]
+
     return render(request, 'akademik/detail_siswa.html', {
         'siswa': siswa,
         'absensi_list': absensi_list,
         'nilai_list': nilai_list,
+        'grafik_label': json.dumps(grafik_label),
+        'grafik_skor': json.dumps(grafik_skor),
     })
 
 
@@ -269,3 +276,132 @@ def hapus_nilai(request, nilai_id):
     return render(request, 'akademik/konfirmasi_hapus.html', {
         'objek': nilai, 'nama_tampil': f"Nilai {nilai.tugas.judul}", 'url_batal': 'detail_siswa', 'id_batal': siswa_id
     })
+
+
+# ---------- EXPORT ----------
+
+@login_required(login_url='login')
+def export_nilai_excel(request, kelas_id):
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from django.http import HttpResponse
+
+    kelas = get_object_or_404(Kelas, id=kelas_id)
+    siswa_list = kelas.siswa_kelas.all()
+    tugas_list = kelas.tugas_kelas.all()
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Rekap Nilai"
+
+    # Header
+    header_fill = PatternFill(start_color="D81E5B", end_color="D81E5B", fill_type="solid")
+    header_font = Font(color="FFFFFF", bold=True)
+
+    ws.cell(row=1, column=1, value="Nama Siswa").fill = header_fill
+    ws.cell(row=1, column=1).font = header_font
+    ws.cell(row=1, column=2, value="NIS").fill = header_fill
+    ws.cell(row=1, column=2).font = header_font
+
+    kolom = 3
+    for tugas in tugas_list:
+        cell = ws.cell(row=1, column=kolom, value=tugas.judul)
+        cell.fill = header_fill
+        cell.font = header_font
+        kolom += 1
+
+    cell_rata = ws.cell(row=1, column=kolom, value="Rata-rata")
+    cell_rata.fill = header_fill
+    cell_rata.font = header_font
+
+    # Isi data
+    baris = 2
+    for siswa in siswa_list:
+        ws.cell(row=baris, column=1, value=siswa.nama)
+        ws.cell(row=baris, column=2, value=siswa.nis)
+
+        kolom = 3
+        skor_list = []
+        for tugas in tugas_list:
+            nilai_obj = Nilai.objects.filter(siswa=siswa, tugas=tugas).first()
+            skor = float(nilai_obj.skor) if nilai_obj and nilai_obj.skor is not None else None
+            ws.cell(row=baris, column=kolom, value=skor if skor is not None else "-")
+            if skor is not None:
+                skor_list.append(skor)
+            kolom += 1
+
+        rata = round(sum(skor_list) / len(skor_list), 2) if skor_list else "-"
+        ws.cell(row=baris, column=kolom, value=rata)
+        baris += 1
+
+    # Auto-width kolom
+    for col in ws.columns:
+        max_length = max(len(str(cell.value)) if cell.value else 0 for cell in col)
+        ws.column_dimensions[col[0].column_letter].width = max_length + 4
+
+    response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename="Nilai_{kelas.nama_kelas}.xlsx"'
+    wb.save(response)
+    return response
+
+
+@login_required(login_url='login')
+def export_nilai_pdf(request, kelas_id):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.units import cm
+    from django.http import HttpResponse
+    import io
+
+    kelas = get_object_or_404(Kelas, id=kelas_id)
+    siswa_list = kelas.siswa_kelas.all()
+    tugas_list = kelas.tugas_kelas.all()
+
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(A4), topMargin=1.5*cm, bottomMargin=1.5*cm)
+    styles = getSampleStyleSheet()
+    elemen = []
+
+    judul = Paragraph(f"<b>Rekap Nilai - {kelas.nama_kelas}</b>", styles['Title'])
+    elemen.append(judul)
+    elemen.append(Spacer(1, 12))
+
+    # Header tabel
+    header = ["Nama Siswa", "NIS"] + [t.judul for t in tugas_list] + ["Rata-rata"]
+    data_tabel = [header]
+
+    for siswa in siswa_list:
+        baris = [siswa.nama, siswa.nis]
+        skor_list = []
+        for tugas in tugas_list:
+            nilai_obj = Nilai.objects.filter(siswa=siswa, tugas=tugas).first()
+            skor = float(nilai_obj.skor) if nilai_obj and nilai_obj.skor is not None else None
+            baris.append(str(skor) if skor is not None else "-")
+            if skor is not None:
+                skor_list.append(skor)
+        rata = round(sum(skor_list) / len(skor_list), 2) if skor_list else "-"
+        baris.append(str(rata))
+        data_tabel.append(baris)
+
+    tabel = Table(data_tabel, repeatRows=1)
+    tabel.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#D81E5B')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f7e2ea')]),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    elemen.append(tabel)
+
+    doc.build(elemen)
+    buffer.seek(0)
+
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="Nilai_{kelas.nama_kelas}.pdf"'
+    return response
