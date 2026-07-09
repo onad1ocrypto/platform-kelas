@@ -1,9 +1,21 @@
+from functools import wraps
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Kelas, Siswa, Tugas, Absensi, Nilai
 from .forms import SiswaForm, TugasForm, AbsensiForm, NilaiForm
+
+
+def blokir_demo(fungsi_view):
+    """Decorator: tolak aksi tambah/edit/hapus kalau user adalah akun demo."""
+    @wraps(fungsi_view)
+    def wrapper(request, *args, **kwargs):
+        if request.user.username == 'demo' and request.method == 'POST':
+            messages.error(request, '🔒 Ini akun demo (read-only). Perubahan tidak bisa disimpan.')
+            return redirect(request.META.get('HTTP_REFERER', 'daftar_kelas'))
+        return fungsi_view(request, *args, **kwargs)
+    return wrapper
 
 
 def login_view(request):
@@ -61,6 +73,7 @@ def detail_siswa(request, siswa_id):
 # ---------- SISWA ----------
 
 @login_required(login_url='login')
+@blokir_demo
 def tambah_siswa(request, kelas_id):
     kelas = get_object_or_404(Kelas, id=kelas_id)
     if request.method == 'POST':
@@ -77,6 +90,7 @@ def tambah_siswa(request, kelas_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def edit_siswa(request, siswa_id):
     siswa = get_object_or_404(Siswa, id=siswa_id)
     if request.method == 'POST':
@@ -91,6 +105,7 @@ def edit_siswa(request, siswa_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def hapus_siswa(request, siswa_id):
     siswa = get_object_or_404(Siswa, id=siswa_id)
     kelas_id = siswa.kelas.id
@@ -107,6 +122,7 @@ def hapus_siswa(request, siswa_id):
 # ---------- TUGAS ----------
 
 @login_required(login_url='login')
+@blokir_demo
 def tambah_tugas(request, kelas_id):
     kelas = get_object_or_404(Kelas, id=kelas_id)
     if request.method == 'POST':
@@ -123,6 +139,7 @@ def tambah_tugas(request, kelas_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def edit_tugas(request, tugas_id):
     tugas = get_object_or_404(Tugas, id=tugas_id)
     if request.method == 'POST':
@@ -137,6 +154,7 @@ def edit_tugas(request, tugas_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def hapus_tugas(request, tugas_id):
     tugas = get_object_or_404(Tugas, id=tugas_id)
     kelas_id = tugas.kelas.id
@@ -153,6 +171,7 @@ def hapus_tugas(request, tugas_id):
 # ---------- ABSENSI ----------
 
 @login_required(login_url='login')
+@blokir_demo
 def catat_absensi(request, siswa_id):
     siswa = get_object_or_404(Siswa, id=siswa_id)
     if request.method == 'POST':
@@ -171,6 +190,7 @@ def catat_absensi(request, siswa_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def edit_absensi(request, absensi_id):
     absensi = get_object_or_404(Absensi, id=absensi_id)
     if request.method == 'POST':
@@ -185,6 +205,7 @@ def edit_absensi(request, absensi_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def hapus_absensi(request, absensi_id):
     absensi = get_object_or_404(Absensi, id=absensi_id)
     siswa_id = absensi.siswa.id
@@ -200,6 +221,7 @@ def hapus_absensi(request, absensi_id):
 # ---------- NILAI ----------
 
 @login_required(login_url='login')
+@blokir_demo
 def input_nilai(request, siswa_id):
     siswa = get_object_or_404(Siswa, id=siswa_id)
     if request.method == 'POST':
@@ -221,6 +243,7 @@ def input_nilai(request, siswa_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def edit_nilai(request, nilai_id):
     nilai = get_object_or_404(Nilai, id=nilai_id)
     if request.method == 'POST':
@@ -235,6 +258,7 @@ def edit_nilai(request, nilai_id):
 
 
 @login_required(login_url='login')
+@blokir_demo
 def hapus_nilai(request, nilai_id):
     nilai = get_object_or_404(Nilai, id=nilai_id)
     siswa_id = nilai.siswa.id
